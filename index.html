@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boji's Pantry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Hanken+Grotesque:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f3eee4;
+  --cream-2:#faf7f0;
+  --card:#ffffff;
+  --line:#e9e2d4;
+  --line-soft:#f1ebde;
+  --brown:#4f463a;
+  --brown-soft:#8d8475;
+  --brown-faint:#a8a092;
+  --accent:#9c8a6e;
+  --accent-deep:#7e6e54;
+  --peach:#efe6da;
+  --peach-tint:#f8f3ea;
+  --peach-line:#e3d6c4;
+  --red:#a3614a;
+  --red-soft:#b98168;
+  --green:#7a8a52;
+  --shadow:0 1px 2px rgba(80,70,55,.05),0 8px 24px rgba(80,70,55,.06);
+  --shadow-lift:0 2px 4px rgba(80,70,55,.07),0 18px 50px rgba(80,70,55,.13);
+  --radius:18px;
+  --radius-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Hanken Grotesque',system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #fbf8f1 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, #f1ece1 0%, transparent 55%),
+    var(--cream);
+  color:var(--brown);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding:0 0 80px;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+
+/* Header */
+header{padding:46px 0 22px;text-align:center}
+.logo{font-size:40px;line-height:1;margin-bottom:8px}
+h1{
+  font-family:'Newsreader',serif;
+  font-weight:600;
+  font-size:clamp(34px,6vw,52px);
+  letter-spacing:-.01em;
+  line-height:1.02;
+}
+.subtitle{
+  color:var(--brown-soft);
+  font-size:15px;
+  margin-top:8px;
+  font-weight:500;
+}
+
+/* Toolbar */
+.toolbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(var(--cream) 70%, rgba(247,239,227,0));
+  padding:14px 0 12px;
+  margin-bottom:6px;
+}
+.search-row{display:flex;gap:10px;align-items:center}
+.search{
+  position:relative;flex:1;
+}
+.search input{
+  width:100%;
+  font-family:inherit;font-size:15px;color:var(--brown);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:13px 18px 13px 44px;
+  outline:none;
+  box-shadow:var(--shadow);
+  transition:border-color .2s, box-shadow .2s;
+}
+.search input::placeholder{color:#b6a486}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(181,118,74,.12)}
+.search .mag{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-size:16px;opacity:.5;pointer-events:none;
+}
+.add-btn{
+  flex-shrink:0;
+  font-family:inherit;font-weight:600;font-size:15px;
+  color:#fff;
+  background:linear-gradient(180deg,var(--accent),var(--accent-deep));
+  border:none;border-radius:999px;
+  padding:13px 22px;
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(154,95,55,.3);
+  transition:transform .12s, box-shadow .2s, filter .2s;
+  display:flex;align-items:center;gap:7px;
+}
+.add-btn:hover{filter:brightness(1.05);box-shadow:0 4px 14px rgba(154,95,55,.38)}
+.add-btn:active{transform:scale(.96)}
+
+.filter-row{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.pills{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.sortbar{
+  display:flex;align-items:center;gap:4px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:4px 6px 4px 12px;
+  box-shadow:var(--shadow);
+}
+.sortlabel{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brown-faint);margin-right:2px}
+.sort-opt{
+  font-family:inherit;font-weight:600;font-size:13px;color:var(--brown-soft);
+  background:transparent;border:none;border-radius:999px;
+  padding:6px 12px;cursor:pointer;transition:all .15s;
+}
+.sort-opt:hover{color:var(--brown)}
+.sort-opt.active{background:var(--brown);color:var(--cream-2)}
+.pill{
+  font-family:inherit;font-weight:600;font-size:13.5px;
+  color:var(--brown-soft);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:7px 14px;
+  cursor:pointer;
+  transition:all .16s;
+  display:flex;align-items:center;gap:6px;
+}
+.pill:hover{border-color:var(--accent);color:var(--brown)}
+.pill.active{
+  background:var(--brown);color:var(--cream-2);border-color:var(--brown);
+}
+
+/* Out of stock banner */
+.oos-banner{
+  background:var(--peach-tint);
+  border:1px solid var(--peach-line);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  margin:14px 0 6px;
+  display:flex;gap:14px;align-items:flex-start;
+  animation:slideDown .35s ease;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.oos-banner .oicon{font-size:20px;line-height:1.3}
+.oos-banner .otext{flex:1}
+.oos-banner h3{
+  font-family:'Newsreader',serif;font-weight:600;font-size:18px;color:var(--red);
+  margin-bottom:8px;
+}
+.oos-chips{display:flex;flex-wrap:wrap;gap:7px}
+.oos-chip{
+  font-size:13px;font-weight:600;color:var(--accent-deep);
+  background:#fff;
+  border:1px solid var(--peach-line);
+  border-radius:999px;
+  padding:4px 11px;
+  cursor:pointer;
+  transition:background .15s,transform .1s;
+  display:flex;align-items:center;gap:5px;
+}
+.oos-chip:hover{background:var(--peach);transform:translateY(-1px)}
+
+/* Sections */
+.section{margin-top:30px}
+.section-head{
+  display:flex;align-items:baseline;gap:11px;
+  padding:0 6px 10px;
+}
+.section-head .semoji{font-size:24px}
+.section-head h2{
+  font-family:'Newsreader',serif;font-weight:600;font-size:26px;
+  letter-spacing:-.01em;
+}
+.section-head .count{
+  color:var(--brown-soft);font-size:14px;font-weight:600;
+  margin-left:auto;
+}
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+/* Table */
+table{width:100%;border-collapse:collapse}
+thead th{
+  text-align:left;
+  font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--brown-soft);
+  padding:13px 16px;
+  background:var(--cream-2);
+  border-bottom:1px solid var(--line-soft);
+}
+thead th.c-pieces{text-align:center;width:160px}
+thead th.c-per{width:120px}
+thead th.c-total{width:110px}
+tbody td{
+  padding:13px 16px;
+  border-bottom:1px solid var(--line-soft);
+  font-size:15px;
+  vertical-align:middle;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:#fdfaf3}
+.item-cell{font-weight:600;display:flex;align-items:center;gap:10px}
+.item-cell .iemoji{font-size:18px}
+.brand-cell{color:var(--brown-soft);font-size:14px}
+.per-cell{color:var(--brown-soft);font-size:14px}
+.total-cell{font-weight:700;font-size:14px;color:var(--brown);font-variant-numeric:tabular-nums}
+
+/* Stepper */
+.stepper{
+  display:inline-flex;align-items:center;gap:0;
+  background:var(--cream-2);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:3px;
+  margin:0 auto;
+}
+.section td.c-pieces{text-align:center}
+.step{
+  width:30px;height:30px;border-radius:50%;
+  border:none;background:transparent;cursor:pointer;
+  font-size:19px;font-weight:600;color:var(--accent-deep);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .14s,transform .1s,color .14s;
+  line-height:1;
+}
+.step:hover:not(:disabled){background:#fff}
+.step:active:not(:disabled){transform:scale(.88)}
+.step:disabled{color:#cbb89a;cursor:not-allowed}
+.qty{
+  min-width:34px;text-align:center;font-weight:700;font-size:16px;
+  font-variant-numeric:tabular-nums;color:var(--brown);
+  transition:color .2s;
+}
+.qty.zero{color:var(--red)}
+
+/* Out of stock row */
+tr.oos td{background:var(--peach-tint)}
+tr.oos:hover td{background:var(--peach-tint)}
+.oos-badge{
+  display:inline-block;
+  font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:#fff;background:var(--red-soft);
+  border-radius:999px;padding:2px 8px;margin-left:8px;
+  vertical-align:middle;
+}
+
+/* Row actions */
+.row-actions{display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.icon-btn{
+  width:30px;height:30px;border-radius:9px;
+  border:none;background:transparent;cursor:pointer;
+  font-size:14px;color:var(--brown-soft);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .18s,background .14s,color .14s;
+}
+tr:hover .icon-btn{opacity:1}
+tr.oos .icon-btn{opacity:1}
+.icon-btn:hover{background:var(--line-soft);color:var(--brown)}
+.icon-btn.del:hover{background:var(--peach);color:var(--red)}
+td.c-act{width:74px}
+
+/* Empty state */
+.empty{
+  text-align:center;padding:60px 20px;color:var(--brown-soft);
+}
+.empty .e-emoji{font-size:40px;display:block;margin-bottom:12px}
+.empty h3{font-family:'Newsreader',serif;font-weight:600;font-size:22px;color:var(--brown);margin-bottom:6px}
+
+/* Modal */
+.overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(60,44,30,.34);
+  backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+}
+.overlay.open{opacity:1;pointer-events:auto}
+.modal{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:24px;
+  box-shadow:var(--shadow-lift);
+  width:100%;max-width:460px;
+  max-height:90vh;overflow-y:auto;
+  padding:26px 26px 24px;
+  transform:translateY(16px) scale(.97);
+  opacity:0;
+  transition:transform .28s cubic-bezier(.2,.9,.3,1.1), opacity .22s;
+}
+.overlay.open .modal{transform:none;opacity:1}
+.modal h2{
+  font-family:'Newsreader',serif;font-weight:600;font-size:25px;
+  margin-bottom:20px;
+}
+.field{margin-bottom:16px}
+.field label{
+  display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--brown-soft);margin-bottom:7px;
+}
+.field input[type=text]{
+  width:100%;font-family:inherit;font-size:15px;color:var(--brown);
+  background:var(--cream-2);
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:11px 13px;outline:none;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.field input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(181,118,74,.12)}
+
+.cat-select{display:flex;gap:8px;flex-wrap:wrap}
+.cat-opt{
+  font-family:inherit;font-size:13.5px;font-weight:600;color:var(--brown-soft);
+  background:var(--cream-2);border:1px solid var(--line);
+  border-radius:999px;padding:8px 13px;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:all .15s;
+}
+.cat-opt:hover{border-color:var(--accent)}
+.cat-opt.sel{background:var(--brown);color:var(--cream-2);border-color:var(--brown)}
+
+.emoji-grid{
+  display:grid;grid-template-columns:repeat(8,1fr);gap:5px;
+  background:var(--cream-2);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:8px;
+}
+.emoji-opt{
+  aspect-ratio:1;font-size:19px;border:none;background:transparent;
+  border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:background .12s,transform .1s;
+}
+.emoji-opt:hover{background:#fff}
+.emoji-opt.sel{background:var(--accent);box-shadow:0 0 0 2px var(--accent-deep) inset}
+
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+.modal-actions{display:flex;gap:10px;margin-top:24px}
+.btn{
+  flex:1;font-family:inherit;font-weight:600;font-size:15px;
+  border-radius:var(--radius-sm);padding:12px;cursor:pointer;border:1px solid transparent;
+  transition:filter .15s,transform .1s,background .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn-primary{color:#fff;background:linear-gradient(180deg,var(--accent),var(--accent-deep));box-shadow:0 2px 6px rgba(154,95,55,.28)}
+.btn-primary:hover{filter:brightness(1.05)}
+.btn-ghost{color:var(--brown-soft);background:var(--cream-2);border-color:var(--line)}
+.btn-ghost:hover{background:var(--line-soft);color:var(--brown)}
+.btn-danger{flex:0 0 auto;color:var(--red);background:transparent;border:none;font-size:14px;display:flex;align-items:center;gap:6px;padding:12px 6px}
+.btn-danger:hover{text-decoration:underline}
+
+footer{text-align:center;color:var(--brown-soft);font-size:13px;margin-top:46px;opacity:.8}
+footer .paw{opacity:.6}
+
+@media(max-width:720px){
+  .wrap{padding:0 14px}
+  thead th.c-brand,td.c-brand,thead th.c-per,td.c-per{display:none}
+  thead th.c-pieces{width:auto}
+  .modal{padding:22px 18px}
+  .emoji-grid{grid-template-columns:repeat(6,1fr)}
+  .add-btn span.lbl{display:none}
+  .add-btn{padding:13px 16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🐱</div>
+    <h1>Boji's Pantry</h1>
+    <p class="subtitle">A cozy little inventory for the home</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-row">
+      <div class="search">
+        <span class="mag">🔍</span>
+        <input id="search" type="text" placeholder="Search items, brands…" autocomplete="off">
+      </div>
+      <button class="add-btn" id="addBtn"><span>＋</span><span class="lbl">Add item</span></button>
+    </div>
+    <div class="filter-row">
+      <div class="pills" id="pills"></div>
+      <div class="sortbar">
+        <span class="sortlabel">Sort</span>
+        <button class="sort-opt" data-s="default">Default</button>
+        <button class="sort-opt" data-s="name">A–Z</button>
+        <button class="sort-opt" data-s="brand">Brand</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="oos"></div>
+  <div id="sections"></div>
+
+  <footer><span class="paw">🐾</span> Auto-saved to this browser · made with care</footer>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modalTitle">Add item</h2>
+    <div class="field">
+      <label>Item name</label>
+      <input type="text" id="f-name" placeholder="e.g. Hand soap">
+    </div>
+    <div class="field">
+      <label>Brand <span style="text-transform:none;font-weight:500;color:#b6a486">(optional)</span></label>
+      <input type="text" id="f-brand" placeholder="e.g. Method">
+    </div>
+    <div class="field">
+      <label>Category</label>
+      <div class="cat-select" id="f-cat"></div>
+    </div>
+    <div class="field">
+      <label>Emoji</label>
+      <div class="emoji-grid" id="f-emoji"></div>
+    </div>
+    <div class="field">
+      <label>Stock</label>
+      <div class="grid3">
+        <input type="text" id="f-pieces" inputmode="numeric" placeholder="Pieces">
+        <input type="text" id="f-qty" placeholder="Qty">
+        <input type="text" id="f-unit" placeholder="Unit">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="f-delete" style="display:none">🗑 Delete</button>
+      <button class="btn btn-ghost" id="f-cancel">Cancel</button>
+      <button class="btn btn-primary" id="f-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = 'boji-pantry-v1';
+
+const CATEGORIES = [
+  {id:'bathroom', name:'Bathroom', emoji:'🛁'},
+  {id:'kitchen',  name:'Kitchen',  emoji:'🍳'},
+  {id:'boji',     name:"Boji's Corner", emoji:'🐱'},
+  {id:'cleaning', name:'Cleaning', emoji:'🧽'},
+];
+const catById = id => CATEGORIES.find(c=>c.id===id);
+
+const EMOJIS = ['🧴','🧼','🪥','🧻','🛁','🚿','🪒','🧽','🧹','🧺','🍳','🍚','🧂','🫙','☕','🍞','🥫','🫗','🐱','🐟','🦴','🥣','🧶','🐾','🧊','🧯','🌿','🕯️','🧤','🪣','🍪','🥛'];
+
+const SEED = [
+  // Bathroom
+  {id:'b1', name:'Hand soap', brand:'Method', emoji:'🧴', cat:'bathroom', pieces:3, qty:354, unit:'ml'},
+  {id:'b2', name:'Shampoo', brand:'Aveda', emoji:'🧴', cat:'bathroom', pieces:1, qty:250, unit:'ml'},
+  {id:'b3', name:'Toilet paper', brand:'Who Gives A Crap', emoji:'🧻', cat:'bathroom', pieces:12, qty:1, unit:'roll'},
+  {id:'b4', name:'Toothpaste', brand:'Marvis', emoji:'🪥', cat:'bathroom', pieces:0, qty:75, unit:'ml'},
+  {id:'b5', name:'Cotton rounds', brand:'Muji', emoji:'🧽', cat:'bathroom', pieces:2, qty:180, unit:'pcs'},
+  {id:'b6', name:'Razor blades', brand:'Leaf', emoji:'🪒', cat:'bathroom', pieces:0, qty:10, unit:'pack'},
+  // Kitchen
+  {id:'k1', name:'Olive oil', brand:'Graza', emoji:'🫗', cat:'kitchen', pieces:2, qty:500, unit:'ml'},
+  {id:'k2', name:'Coffee beans', brand:'Blue Bottle', emoji:'☕', cat:'kitchen', pieces:1, qty:340, unit:'g'},
+  {id:'k3', name:'Flaky salt', brand:'Maldon', emoji:'🧂', cat:'kitchen', pieces:1, qty:240, unit:'g'},
+  {id:'k4', name:'Pasta', brand:'Rummo', emoji:'🫙', cat:'kitchen', pieces:4, qty:500, unit:'g'},
+  {id:'k5', name:'Canned tomatoes', brand:'Mutti', emoji:'🥫', cat:'kitchen', pieces:6, qty:400, unit:'g'},
+  {id:'k6', name:'Sourdough', brand:'Local', emoji:'🍞', cat:'kitchen', pieces:0, qty:1, unit:'loaf'},
+  {id:'k7', name:'Oat milk', brand:'Oatly', emoji:'🥛', cat:'kitchen', pieces:2, qty:1, unit:'L'},
+  // Boji's Corner
+  {id:'j1', name:'Wet food', brand:'Ziwi Peak', emoji:'🐟', cat:'boji', pieces:8, qty:85, unit:'g'},
+  {id:'j2', name:'Dry kibble', brand:'Orijen', emoji:'🥣', cat:'boji', pieces:1, qty:1.8, unit:'kg'},
+  {id:'j3', name:'Litter', brand:'World’s Best', emoji:'🪣', cat:'boji', pieces:1, qty:6.3, unit:'kg'},
+  {id:'j4', name:'Churu treats', brand:'Inaba', emoji:'🐾', cat:'boji', pieces:0, qty:14, unit:'pack'},
+  {id:'j5', name:'Catnip', brand:'Yeowww', emoji:'🌿', cat:'boji', pieces:2, qty:1, unit:'pcs'},
+  // Cleaning
+  {id:'c1', name:'Dish soap', brand:'Mrs. Meyer’s', emoji:'🧼', cat:'cleaning', pieces:2, qty:500, unit:'ml'},
+  {id:'c2', name:'Sponges', brand:'Scrub Daddy', emoji:'🧽', cat:'cleaning', pieces:0, qty:3, unit:'pack'},
+  {id:'c3', name:'All-purpose spray', brand:'Branch Basics', emoji:'🫗', cat:'cleaning', pieces:1, qty:750, unit:'ml'},
+  {id:'c4', name:'Trash bags', brand:'Hippo Sak', emoji:'🧹', cat:'cleaning', pieces:1, qty:50, unit:'pack'},
+];
+
+// ---- State ----
+let items = load();
+let activeFilter = 'all';
+let sortBy = 'default';
+let searchText = '';
+let editingId = null;
+let formCat = 'bathroom';
+let formEmoji = '🧴';
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const d = JSON.parse(raw); if(Array.isArray(d)) return d; }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(items)); }catch(e){}
+}
+
+// ---- Render ----
+const sectionsEl = document.getElementById('sections');
+const oosEl = document.getElementById('oos');
+const pillsEl = document.getElementById('pills');
+
+function matches(it){
+  if(activeFilter !== 'all' && it.cat !== activeFilter) return false;
+  if(searchText){
+    const hay = (it.name+' '+(it.brand||'')+' '+catById(it.cat).name).toLowerCase();
+    if(!hay.includes(searchText)) return false;
+  }
+  return true;
+}
+
+function sortRows(rows){
+  if(sortBy==='name'){
+    return rows.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  if(sortBy==='brand'){
+    return rows.slice().sort((a,b)=>
+      (a.brand||'~').localeCompare(b.brand||'~') || a.name.localeCompare(b.name));
+  }
+  return rows;
+}
+
+function renderSort(){
+  document.querySelectorAll('.sort-opt').forEach(b=>{
+    b.classList.toggle('active', b.dataset.s===sortBy);
+    b.onclick = ()=>{ sortBy=b.dataset.s; render(); };
+  });
+}
+
+function renderPills(){
+  const all = [{id:'all',name:'All',emoji:'✨'}, ...CATEGORIES];
+  pillsEl.innerHTML = all.map(c=>
+    `<button class="pill ${activeFilter===c.id?'active':''}" data-f="${c.id}">
+      <span>${c.emoji}</span>${c.name}</button>`).join('');
+  pillsEl.querySelectorAll('.pill').forEach(p=>{
+    p.onclick = ()=>{ activeFilter = p.dataset.f; render(); };
+  });
+}
+
+function renderOOS(){
+  const oos = items.filter(it=>it.pieces===0);
+  if(oos.length===0){ oosEl.innerHTML=''; return; }
+  oosEl.innerHTML = `
+    <div class="oos-banner">
+      <div class="oicon">🫙</div>
+      <div class="otext">
+        <h3>Out of stock · ${oos.length} item${oos.length>1?'s':''}</h3>
+        <div class="oos-chips">
+          ${oos.map(it=>`<button class="oos-chip" data-id="${it.id}">${it.emoji} ${esc(it.name)}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  oosEl.querySelectorAll('.oos-chip').forEach(c=>{
+    c.onclick = ()=> openModal(c.dataset.id);
+  });
+}
+
+function renderSections(){
+  const visible = items.filter(matches);
+  if(visible.length===0){
+    sectionsEl.innerHTML = `<div class="section"><div class="card"><div class="empty">
+      <span class="e-emoji">🧺</span><h3>Nothing here yet</h3>
+      <p>Try a different search or add a new item.</p></div></div></div>`;
+    return;
+  }
+  let html='';
+  for(const cat of CATEGORIES){
+    if(activeFilter!=='all' && activeFilter!==cat.id) continue;
+    const rows = sortRows(visible.filter(it=>it.cat===cat.id));
+    if(rows.length===0) continue;
+    html += `
+      <div class="section">
+        <div class="section-head">
+          <span class="semoji">${cat.emoji}</span>
+          <h2>${cat.name}</h2>
+          <span class="count">${rows.length} item${rows.length>1?'s':''}</span>
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr>
+              <th class="c-item">Item</th>
+              <th class="c-brand">Brand</th>
+              <th class="c-pieces">Pieces</th>
+              <th class="c-per">Per-piece</th>
+              <th class="c-total">Total</th>
+              <th class="c-act"></th>
+            </tr></thead>
+            <tbody>
+              ${rows.map(rowHTML).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+  sectionsEl.innerHTML = html;
+  bindRows();
+}
+
+function rowHTML(it){
+  const zero = it.pieces===0;
+  const numericQty = typeof it.qty==='number';
+  const per = it.qty!=null && it.unit ? `${fmtNum(it.qty)} ${esc(it.unit)}` : '—';
+  const total = (numericQty && it.unit)
+    ? `${fmtNum(roundish(it.qty * it.pieces))} ${esc(it.unit)}`
+    : '—';
+  return `
+    <tr class="${zero?'oos':''}" data-id="${it.id}">
+      <td class="c-item"><div class="item-cell"><span class="iemoji">${it.emoji}</span>
+        <span>${esc(it.name)}${zero?'<span class="oos-badge">Out</span>':''}</span></div></td>
+      <td class="c-brand brand-cell">${esc(it.brand||'—')}</td>
+      <td class="c-pieces">
+        <div class="stepper">
+          <button class="step minus" ${zero?'disabled':''} aria-label="decrease">−</button>
+          <span class="qty ${zero?'zero':''}">${it.pieces}</span>
+          <button class="step plus" aria-label="increase">+</button>
+        </div>
+      </td>
+      <td class="c-per per-cell">${per}</td>
+      <td class="c-total total-cell">${total}</td>
+      <td class="c-act"><div class="row-actions">
+        <button class="icon-btn edit" aria-label="edit">✎</button>
+        <button class="icon-btn del" aria-label="delete">🗑</button>
+      </div></td>
+    </tr>`;
+}
+
+function bindRows(){
+  sectionsEl.querySelectorAll('tr[data-id]').forEach(tr=>{
+    const id = tr.dataset.id;
+    tr.querySelector('.plus').onclick  = ()=> bump(id, +1);
+    tr.querySelector('.minus').onclick = ()=> bump(id, -1);
+    tr.querySelector('.edit').onclick  = ()=> openModal(id);
+    tr.querySelector('.del').onclick   = ()=> { if(confirm('Delete this item?')) removeItem(id); };
+  });
+}
+
+function bump(id, d){
+  const it = items.find(x=>x.id===id);
+  if(!it) return;
+  it.pieces = Math.max(0, it.pieces + d);
+  save();
+  render();
+}
+function removeItem(id){
+  items = items.filter(x=>x.id!==id);
+  save(); render();
+}
+
+function render(){
+  renderPills();
+  renderSort();
+  renderOOS();
+  renderSections();
+}
+
+// ---- Modal ----
+const overlay = document.getElementById('overlay');
+const fName=document.getElementById('f-name'), fBrand=document.getElementById('f-brand'),
+      fPieces=document.getElementById('f-pieces'), fQty=document.getElementById('f-qty'),
+      fUnit=document.getElementById('f-unit'), fCatEl=document.getElementById('f-cat'),
+      fEmojiEl=document.getElementById('f-emoji'), fTitle=document.getElementById('modalTitle'),
+      fDelete=document.getElementById('f-delete');
+
+function renderCatPicker(){
+  fCatEl.innerHTML = CATEGORIES.map(c=>
+    `<button class="cat-opt ${formCat===c.id?'sel':''}" data-c="${c.id}"><span>${c.emoji}</span>${c.name}</button>`).join('');
+  fCatEl.querySelectorAll('.cat-opt').forEach(b=>{
+    b.onclick = ()=>{ formCat=b.dataset.c; renderCatPicker(); };
+  });
+}
+function renderEmojiPicker(){
+  fEmojiEl.innerHTML = EMOJIS.map(e=>
+    `<button class="emoji-opt ${formEmoji===e?'sel':''}" data-e="${e}">${e}</button>`).join('');
+  fEmojiEl.querySelectorAll('.emoji-opt').forEach(b=>{
+    b.onclick = ()=>{ formEmoji=b.dataset.e; renderEmojiPicker(); };
+  });
+}
+
+function openModal(id){
+  editingId = id || null;
+  if(id){
+    const it = items.find(x=>x.id===id);
+    fTitle.textContent='Edit item';
+    fName.value=it.name; fBrand.value=it.brand||'';
+    fPieces.value=it.pieces; fQty.value=it.qty??''; fUnit.value=it.unit||'';
+    formCat=it.cat; formEmoji=it.emoji;
+    fDelete.style.display='flex';
+  }else{
+    fTitle.textContent='Add item';
+    fName.value=''; fBrand.value=''; fPieces.value='1'; fQty.value=''; fUnit.value='';
+    formCat = (activeFilter!=='all'?activeFilter:'bathroom'); formEmoji='🧴';
+    fDelete.style.display='none';
+  }
+  renderCatPicker(); renderEmojiPicker();
+  overlay.classList.add('open');
+  setTimeout(()=>fName.focus(),120);
+}
+function closeModal(){ overlay.classList.remove('open'); }
+
+function saveForm(){
+  const name = fName.value.trim();
+  if(!name){ fName.focus(); fName.style.borderColor='var(--red)'; return; }
+  const pieces = Math.max(0, parseInt(fPieces.value,10) || 0);
+  const qtyRaw = fQty.value.trim();
+  const qty = qtyRaw==='' ? null : (parseFloat(qtyRaw) || qtyRaw);
+  const data = {
+    name, brand:fBrand.value.trim(), emoji:formEmoji, cat:formCat,
+    pieces, qty, unit:fUnit.value.trim()
+  };
+  if(editingId){
+    const it = items.find(x=>x.id===editingId);
+    Object.assign(it, data);
+  }else{
+    data.id = 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    items.push(data);
+  }
+  save(); closeModal(); render();
+}
+
+document.getElementById('addBtn').onclick = ()=> openModal(null);
+document.getElementById('f-cancel').onclick = closeModal;
+document.getElementById('f-save').onclick = saveForm;
+fDelete.onclick = ()=>{ if(editingId && confirm('Delete this item?')){ removeItem(editingId); closeModal(); } };
+overlay.onclick = e=>{ if(e.target===overlay) closeModal(); };
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && overlay.classList.contains('open')) closeModal();
+  if(e.key==='Enter' && overlay.classList.contains('open') && document.activeElement.tagName==='INPUT') saveForm();
+});
+fName.addEventListener('input', ()=>{ fName.style.borderColor=''; });
+
+document.getElementById('search').addEventListener('input', e=>{
+  searchText = e.target.value.trim().toLowerCase();
+  renderSections();
+});
+
+// ---- utils ----
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmtNum(n){ return n; }
+function roundish(n){ return Math.round(n*100)/100; }
+
+render();
+</script>
+</body>
+</html>
